@@ -255,5 +255,51 @@ $("refresh").addEventListener("click", function () { load(false); });
   piLogin();
 })();
 </script>
-</body>
+<script>
+(function () {
+  var b = document.createElement("button");
+  b.className = "ghost";
+  b.textContent = "ادعم التطبيق بـ ١ Pi";
+  b.style.cssText = "display:block;margin:18px auto 0";
+  var m = document.createElement("div");
+  m.style.cssText = "font-size:13px;margin:10px 0 24px;opacity:.8;text-align:center";
+  document.body.appendChild(b);
+  document.body.appendChild(m);
+
+  function post(o) {
+    return fetch("/api/pay", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(o)
+    }).then(function (r) { return r.json(); });
+  }
+  function done() {
+    localStorage.setItem("nvda_support", "1");
+    b.disabled = true;
+    b.textContent = "شكراً لدعمك ❤";
+    m.textContent = "تم الدفع بنجاح.";
+  }
+  if (localStorage.getItem("nvda_support")) done();
+
+  b.addEventListener("click", function () {
+    if (!window.Pi) { m.textContent = "افتح التطبيق جوه Pi Browser."; return; }
+    b.disabled = true;
+    m.textContent = "جارٍ التحضير…";
+    window.Pi.createPayment({
+      amount: 1,
+      memo: "دعم NVDA Tracker",
+      metadata: { product: "nvda_premium" }
+    }, {
+      onReadyForServerApproval: function (id) {
+        post({ action: "approve", paymentId: id });
+      },
+      onReadyForServerCompletion: function (id, txid) {
+        post({ action: "complete", paymentId: id, txid: txid }).then(done);
+      },
+      onCancel: function () { b.disabled = false; m.textContent = "اتلغى الدفع."; },
+      onError: function (e) { b.disabled = false; m.textContent = "مشكلة: " + ((e && e.message) || e); }
+    });
+  });
+})();
+</script></body>
 </html>
