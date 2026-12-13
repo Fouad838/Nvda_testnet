@@ -303,3 +303,41 @@ $("refresh").addEventListener("click", function () { load(false); });
 })();
 </script></body>
 </html>
+<script>
+(function () {
+  var l = document.body.lastElementChild;
+  if (l && l.tagName === "DIV" && l.style.fontSize === "13px") l.remove();
+  l = document.body.lastElementChild;
+  if (l && l.tagName === "BUTTON") l.remove();
+  var b = document.createElement("button");
+  b.className = "ghost"; b.textContent = "ادعم التطبيق بـ ١ Pi";
+  b.style.cssText = "display:block;margin:18px auto 0";
+  var m = document.createElement("div");
+  m.style.cssText = "font-size:13px;margin:10px 0 24px;opacity:.85;text-align:center;white-space:pre-wrap";
+  document.body.appendChild(b); document.body.appendChild(m);
+  function say(s) { m.textContent = s; }
+  function post(o) {
+    return fetch("/api/pay", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(o) }).then(function (r) { return r.json(); });
+  }
+  function done() { localStorage.setItem("nvda_support", "1"); b.disabled = true; b.textContent = "شكراً لدعمك ❤"; say("تم الدفع بنجاح."); }
+  if (localStorage.getItem("nvda_support")) done();
+  b.addEventListener("click", function () {
+    if (!window.Pi) { say("افتح التطبيق جوه Pi Browser."); return; }
+    b.disabled = true; say("جارٍ التحضير…");
+    var fin = false;
+    var t = setTimeout(function () { if (fin) return; fin = true; b.disabled = false; say("مفيش رد من Pi. اتأكد إن المحفظة جاهزة وجرب تاني."); }, 15000);
+    function stop(x) { if (fin) return; fin = true; clearTimeout(t); b.disabled = false; say(x); }
+    try { window.Pi.init({ version: "2.0", sandbox: true }); } catch (e) {}
+    try {
+      window.Pi.createPayment({ amount: 1, memo: "دعم NVDA Tracker", metadata: { product: "nvda_premium" } }, {
+        onReadyForServerApproval: function (id) { post({ action: "approve", paymentId: id }); },
+        onReadyForServerCompletion: function (id, txid) {
+          post({ action: "complete", paymentId: id, txid: txid }).then(function () { if (fin) return; fin = true; clearTimeout(t); done(); });
+        },
+        onCancel: function () { stop("اتلغى الدفع."); },
+        onError: function (e) { stop("مشكلة: " + ((e && e.message) || e)); }
+      });
+    } catch (e) { stop("مشكلة: " + ((e && e.message) || e)); }
+  });
+})();
+</script>
