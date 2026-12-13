@@ -360,3 +360,42 @@ $("refresh").addEventListener("click", function () { load(false); });
   }
 })();
 </script>
+<script>
+(function () {
+  var btns = document.querySelectorAll("button.ghost");
+  var old = null;
+  for (var i = btns.length - 1; i >= 0; i--) {
+    var tx = btns[i].textContent || "";
+    if (tx.indexOf("ادعم") === 0 || tx.indexOf("شكراً") === 0) { old = btns[i]; break; }
+  }
+  if (!old) return;
+  var b = old.cloneNode(true);
+  old.parentNode.replaceChild(b, old);
+  b.disabled = false;
+  var m = b.nextElementSibling;
+  function say(s) { if (m) m.textContent = s; }
+  function post(o) {
+    return fetch("/api/pay", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(o) }).then(function (r) { return r.json(); });
+  }
+  function done() { localStorage.setItem("nvda_support", "1"); b.disabled = true; b.textContent = "شكراً لدعمك ❤"; say("تم الدفع بنجاح."); }
+  if (localStorage.getItem("nvda_support")) done();
+  b.addEventListener("click", async function () {
+    if (!window.Pi) { say("افتح التطبيق جوه Pi Browser."); return; }
+    b.disabled = true; say("جارٍ التحضير…");
+    try {
+      await window.Pi.init({ version: "2.0", sandbox: true });
+    } catch (e) {
+      b.disabled = false; say("مشكلة في التهيئة: " + ((e && e.message) || e)); return;
+    }
+    try { await window.Pi.authenticate(["username", "payments"], function () {}); } catch (e) {}
+    try {
+      window.Pi.createPayment({ amount: 1, memo: "دعم NVDA Tracker", metadata: { product: "nvda_premium" } }, {
+        onReadyForServerApproval: function (id) { post({ action: "approve", paymentId: id }); },
+        onReadyForServerCompletion: function (id, txid) { post({ action: "complete", paymentId: id, txid: txid }).then(done); },
+        onCancel: function () { b.disabled = false; say("اتلغى الدفع."); },
+        onError: function (e) { b.disabled = false; say("مشكلة: " + ((e && e.message) || e)); }
+      });
+    } catch (e) { b.disabled = false; say("مشكلة: " + ((e && e.message) || e)); }
+  });
+})();
+</script>
