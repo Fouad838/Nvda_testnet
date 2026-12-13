@@ -341,3 +341,22 @@ $("refresh").addEventListener("click", function () { load(false); });
   });
 })();
 </script>
+<script>
+(function () {
+  var btns = document.querySelectorAll("button.ghost");
+  var keep = null;
+  for (var i = btns.length - 1; i >= 0; i--) {
+    var t = btns[i].textContent || "";
+    if (t.indexOf("ادعم") === 0 || t.indexOf("شكراً") === 0) { keep = btns[i]; break; }
+  }
+  for (var j = 0; j < btns.length; j++) {
+    var s = btns[j].textContent || "";
+    if (btns[j] === keep) continue;
+    if (s.indexOf("ادعم") === 0 || s.indexOf("شكراً") === 0) {
+      var nx = btns[j].nextElementSibling;
+      if (nx && nx.tagName === "DIV") nx.remove();
+      btns[j].remove();
+    }
+  }
+})();
+</script>
