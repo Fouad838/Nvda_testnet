@@ -1,0 +1,8 @@
+{
+  "name": "nvda-testnet",
+  "private": true,
+  "version": "1.0.0",
+  "dependencies": {
+    "pi-backend": "^0.1.3"
+  }
+}
