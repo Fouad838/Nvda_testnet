@@ -35,8 +35,17 @@
   }
   .hname{font-size:16px;font-weight:800;letter-spacing:.2px}
   .hsub{font-size:11.5px;color:var(--mut);margin-top:2px}
+  .hact{margin-inline-start:auto;display:flex;align-items:center;gap:7px}
+  .ref{
+    width:36px;height:36px;border-radius:12px;flex:0 0 auto;cursor:pointer;
+    background:rgba(126,143,134,.1);border:1px solid var(--line);color:var(--txt);
+    font-size:17px;line-height:1;display:grid;place-items:center;font-family:inherit;
+    padding:0;
+  }
+  .ref:active{transform:scale(.93)}
+  .ref.busy{opacity:.5}
   .huser{
-    margin-inline-start:auto;font-size:11px;color:var(--acc);
+    font-size:11px;color:var(--acc);
     background:rgba(163,230,53,.1);border:1px solid rgba(163,230,53,.25);
     padding:6px 11px;border-radius:999px;display:none;max-width:130px;
     overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
@@ -147,7 +156,10 @@
       <div class="hname">NVDA Tracker</div>
       <div class="hsub">متابعة سهم إنفيديا لحظة بلحظة</div>
     </div>
-    <div class="huser" id="user"></div>
+    <div class="hact">
+      <div class="huser" id="user"></div>
+      <button class="ref" id="refresh" aria-label="تحديث">↻</button>
+    </div>
   </header>
 
   <section class="hero">
@@ -331,7 +343,7 @@ async function load(silent) {
     }
     showTarget();
   } catch (e) {
-    err.textContent = "مش قادر أجيب السعر دلوقتي. دوس تحديث تاني بعد شوية.";
+    err.textContent = "مش قادر أجيب السعر دلوقتي. دوس زرار التحديث ↻ فوق بعد شوية.";
     err.style.display = "block";
     const b = $("chg");
     b.className = "chip";
@@ -400,6 +412,12 @@ $("supBtn").addEventListener("click", async function () {
 });
 
 /* ===== boot ===== */
+$("refresh").addEventListener("click", function () {
+  const b = $("refresh");
+  b.classList.add("busy");
+  load(false).then(function () { b.classList.remove("busy"); });
+});
+
 $("save").addEventListener("click", function () {
   const v = parseFloat($("target").value);
   if (isFinite(v) && v > 0) localStorage.setItem("nvda_target", String(v));
