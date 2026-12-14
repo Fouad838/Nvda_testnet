@@ -130,7 +130,7 @@ async function piLogin() {
   if (!window.Pi) return;
   try {
     window.Pi.init({ version: "2.0", sandbox: SANDBOX });
-    const auth = await window.Pi.authenticate(["username"]payments, onIncompletePaymentFound);
+        const auth = await window.Pi.authenticate(["username", "payments"], onIncompletePaymentFound);
     if (auth && auth.user && auth.user.username) {
       const el = $("user");
       el.textContent = "@" + auth.user.username;
